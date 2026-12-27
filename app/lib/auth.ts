@@ -105,6 +105,19 @@ export const {
       clientSecret: process.env.AUTH_GITHUB_SECRET,
       issuer: "https://github.com/login/oauth",
       allowDangerousEmailAccountLinking: true,
+      client: {
+        token_endpoint_auth_method: "client_secret_post",
+      },
+      token: {
+        url: "https://github.com/login/oauth/access_token",
+        async conform(response) {
+          if (response.status !== 200) {
+            const text = await response.clone().text().catch(() => "")
+            console.error("[github-token] status:", response.status, "ct:", response.headers.get("content-type"), "body:", text.slice(0, 300))
+          }
+          return response
+        },
+      },
     }),
     Google({
       clientId: process.env.AUTH_GOOGLE_ID,
